@@ -1,0 +1,17 @@
+# Cloudflare Workers - Edge Functions
+# 适用于轻量级 API，不支持子进程
+
+name = "agent-test-api"
+main = "src/index.ts"
+compatibility_date = "2024-01-01"
+
+[build]
+command = "npm run build"
+
+[env.production]
+vars = { ENVIRONMENT = "production" }
+
+# R2 对象存储绑定 (用于文件存储)
+[[r2_buckets]]
+binding = "FILES_BUCKET"
+bucket_name = "agent-test-files"

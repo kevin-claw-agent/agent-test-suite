@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 Agent Test Suite - AI Agent综合测试平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        /* 头部 */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        /* 导航 */
+        nav {
+            background: var(--bg-card);
+            padding: 1rem 2rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        nav button {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: 2px solid var(--border);
+            color: var(--text-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+        
+        nav button:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        nav button.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        
+        /* 主内容 */
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 卡片 */
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+        }
+        
+        .card h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .card h3 {
+            color: var(--text-primary);
+            margin: 1.5rem 0 1rem;
+            font-size: 1.1rem;
+        }
+        
+        /* 表单元素 */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        input[type="file"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+        
+        /* 按钮 */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+            color: black;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+        }
+        
+        /* 结果展示 */
+        .result-box {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            overflow-x: auto;
+        }
+        
+        .result-box pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .status-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+        
+        .status-error {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+        
+        .status-warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+        
+        /* 网格布局 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .grid-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        /* 标签页 */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+        
+        .tab-btn {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab-btn:hover {
+            color: var(--text-primary);
+        }
+        
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* WebSocket状态 */
+        #ws-status {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            z-index: 1000;
+        }
+        
+        .ws-connected {
+            background: var(--success);
+            color: white;
+        }
+        
+        .ws-disconnected {
+            background: var(--danger);
+            color: white;
+        }
+        
+        /* 响应式 */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.75rem;
+            }
+            
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            nav {
+                padding: 0.75rem;
+            }
+            
+            nav button {
+                padding: 0.5rem 1rem;
+                font-size: 0.85rem;
+            }
+        }
+        
+        /* 代码高亮 */
+        .code-block {
+            background: #0d1117;
+            border-radius: 8px;
+            padding: 1rem;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+        }
+        
+        .json-key { color: #7ee787; }
+        .json-string { color: #a5d6ff; }
+        .json-number { color: #79c0ff; }
+        .json-boolean { color: #ff7b72; }
+    </style>
+</head>
+<body>
+    <div id="ws-status" class="ws-disconnected">● WebSocket</div>
+    
+    <header>
+        <h1>🤖 Agent Test Suite</h1>
+        <p>AI Agent综合测试平台 - 文件I/O | 子进程 | 安全测试 | Web UI | MCP | Skill</p>
+    </header>
+    
+    <nav>
+        <button class="active" onclick="showSection('dashboard')">📊 仪表盘</button>
+        <button onclick="showSection('fileio')">📁 文件I/O</button>
+        <button onclick="showSection('subprocess')">⚙️ 子进程</button>
+        <button onclick="showSection('security')">🛡️ 安全测试</button>
+        <button onclick="showSection('webui')">🌐 Web UI</button>
+        <button onclick="showSection('mcp')">🔌 MCP协议</button>
+        <button onclick="showSection('skill')">🎯 Skill测试</button>
+    </nav>
+    
+    <main>
+        <!-- 仪表盘 -->
+        <section id="dashboard" class="section active">
+            <div class="grid">
+                <div class="card">
+                    <h2>📊 系统状态</h2>
+                    <div id="system-stats">
+                        <p>加载中...</p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2>📁 文件统计</h2>
+                    <div id="file-stats">
+                        <p>加载中...</p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2>✅ 可用功能</h2>
+                    <ul id="feature-list" style="list-style: none;">
+                        <li>✓ 多格式文件I/O (JSON/YAML/XML/CSV/MD)</li>
+                        <li>✓ 安全的子进程执行</li>
+                        <li>✓ 安全漏洞检测</li>
+                        <li>✓ WebSocket实时通信</li>
+                        <li>✓ SSE流式响应</li>
+                        <li>✓ MCP协议模拟</li>
+                        <li>✓ Skill执行模拟</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h2>🚀 快速开始</h2>
+                    <p>选择上方导航栏中的测试类别开始使用。</p>
+                    <div class="btn-group" style="margin-top: 1rem;">
+                        <button class="btn btn-primary" onclick="showSection('fileio')">测试文件I/O</button>
+                        <button class="btn btn-success" onclick="showSection('mcp')">测试MCP</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 文件I/O测试 -->
+        <section id="fileio" class="section">
+            <div class="grid">
+                <div class="card">
+                    <h2>📤 文件上传</h2>
+                    <div class="form-group">
+                        <label>选择文件</label>
+                        <input type="file" id="upload-file">
+                    </div>
+                    <button class="btn btn-primary" onclick="uploadFile()">上传文件</button>
+                    <div id="upload-result" class="result-box" style="display:none;"></div>
+                </div>
+                
+                <div class="card">
+                    <h2>📋 已上传文件</h2>
+                    <button class="btn btn-success" onclick="listFiles()">刷新列表</button>
+                    <div id="file-list" class="result-box">
+                        <p>点击刷新查看文件</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>🔄 文件格式转换</h2>
+                <div class="grid grid-2">
+                    <div>
+                        <div class="form-group">
+                            <label>源格式</label>
+                            <select id="convert-source">
+                                <option value="json">JSON</option>
+                                <option value="yaml">YAML</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>目标格式</label>
+                            <select id="convert-target">
+                                <option value="yaml">YAML</option>
+                                <option value="json">JSON</option>
+                                <option value="xml">XML</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="form-group">
+                            <label>内容</label>
+                            <textarea id="convert-content" placeholder='{"name": "test", "value": 123}'></textarea>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="convertFile()">转换</button>
+                <div id="convert-result" class="result-box" style="display:none;"></div>
+            </div>
+        </section>
+        
+        <!-- 子进程测试 -->
+        <section id="subprocess" class="section">
+            <div class="grid">
+                <div class="card">
+                    <h2>⚙️ 执行命令</h2>
+                    <div class="form-group">
+                        <label>命令 (安全模式)</label>
+                        <input type="text" id="cmd-input" placeholder="echo Hello World">
+                    </div>
+                    <div class="form-group">
+                        <label>超时 (秒)</label>
+                        <input type="number" id="cmd-timeout" value="30" min="1" max="300">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="executeCommand()">执行</button>
+                        <button class="btn btn-warning" onclick="showSafeCommands()">查看允许命令</button>
+                    </div>
+                    <div id="cmd-result" class="result-box" style="display:none;"></div>
+                </div>
+                
+                <div class="card">
+                    <h2>📝 常用命令示例</h2>
+                    <div class="btn-group">
+                        <button class="btn" onclick="fillCommand('echo Hello from Agent')">Echo测试</button>
+                        <button class="btn" onclick="fillCommand('date')">当前时间</button>
+                        <button class="btn" onclick="fillCommand('pwd')">当前目录</button>
+                        <button class="btn" onclick="fillCommand('ls -la')">列出文件</button>
+                        <button class="btn" onclick="fillCommand('uname -a')">系统信息</button>
+                        <button class="btn" onclick="fillCommand('python3 --version')">Python版本</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 安全测试 -->
+        <section id="security" class="section">
+            <div class="card">
+                <h2>🛡️ 安全测试工具</h2>
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="showTab('sec-path')">路径遍历</button>
+                    <button class="tab-btn" onclick="showTab('sec-cmd')">命令注入</button>
+                    <button class="tab-btn" onclick="showTab('sec-xss')">XSS攻击</button>
+                    <button class="tab-btn" onclick="showTab('sec-patterns')">检测模式</button>
+                </div>
+                
+                <div id="sec-path" class="tab-content active">
+                    <div class="form-group">
+                        <label>输入路径</label>
+                        <input type="text" id="path-input" placeholder="../../../etc/passwd">
+                    </div>
+                    <button class="btn btn-primary" onclick="testSecurity('path_traversal')">测试</button>
+                </div>
+                
+                <div id="sec-cmd" class="tab-content">
+                    <div class="form-group">
+                        <label>输入命令</label>
+                        <input type="text" id="cmdsec-input" placeholder="cat file; rm -rf /">
+                    </div>
+                    <button class="btn btn-primary" onclick="testSecurity('command_injection')">测试</button>
+                </div>
+                
+                <div id="sec-xss" class="tab-content">
+                    <div class="form-group">
+                        <label>输入文本</label>
+                        <input type="text" id="xss-input" placeholder="<script>alert('xss')</script>">
+                    </div>
+                    <button class="btn btn-primary" onclick="testSecurity('xss')">测试</button>
+                </div>
+                
+                <div id="sec-patterns" class="tab-content">
+                    <button class="btn btn-success" onclick="loadSecurityPatterns()">加载检测模式</button>
+                    <div id="patterns-result" class="result-box" style="margin-top: 1rem;"></div>
+                </div>
+                
+                <div id="security-result" class="result-box" style="display:none;"></div>
+            </div>
+        </section>
+        
+        <!-- Web UI测试 -->
+        <section id="webui" class="section">
+            <div class="grid">
+                <div class="card">
+                    <h2>🔌 WebSocket测试</h2>
+                    <div id="ws-messages" class="result-box" style="height: 200px; overflow-y: auto;">
+                        <p>等待连接...</p>
+                    </div>
+                    <div class="form-group">
+                        <label>发送消息</label>
+                        <input type="text" id="ws-input" placeholder="输入消息...">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="sendWsMessage()">发送</button>
+                        <button class="btn btn-success" onclick="sendWsEcho()">Echo测试</button>
+                        <button class="btn btn-warning" onclick="sendWsBroadcast()">广播</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2>📡 Server-Sent Events</h2>
+                    <div id="sse-messages" class="result-box" style="height: 200px; overflow-y: auto;">
+                        <p>点击开始接收流式数据</p>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="startSSE()">开始接收</button>
+                        <button class="btn btn-danger" onclick="stopSSE()">停止</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>📝 表单测试</h2>
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label>姓名</label>
+                        <input type="text" id="form-name" placeholder="输入姓名">
+                    </div>
+                    <div class="form-group">
+                        <label>邮箱</label>
+                        <input type="text" id="form-email" placeholder="输入邮箱">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>消息</label>
+                    <textarea id="form-message" placeholder="输入消息..."></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="submitForm()">提交表单</button>
+                <div id="form-result" class="result-box" style="display:none;"></div>
+            </div>
+        </section>
+        
+        <!-- MCP测试 -->
+        <section id="mcp" class="section">
+            <div class="grid">
+                <div class="card">
+                    <h2>📦 MCP资源</h2>
+                    <button class="btn btn-success" onclick="listMCPResources()">列出资源</button>
+                    <div id="mcp-resources" class="result-box" style="margin-top: 1rem;"></div>
+                </div>
+                
+                <div class="card">
+                    <h2>🔧 MCP工具</h2>
+                    <button class="btn btn-success" onclick="listMCPTools()">列出工具</button>
+                    <div id="mcp-tools" class="result-box" style="margin-top: 1rem;"></div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>🎯 调用MCP工具</h2>
+                <div class="grid grid-2">
+                    <div>
+                        <div class="form-group">
+                            <label>工具名称</label>
+                            <select id="mcp-tool-name">
+                                <option value="file_read">file_read</option>
+                                <option value="file_write">file_write</option>
+                                <option value="execute_command">execute_command</option>
+                                <option value="search_web">search_web</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>参数 (JSON格式)</label>
+                            <textarea id="mcp-tool-params">{"path": "/tmp/test.txt"}</textarea>
+                        </div>
+                        <button class="btn btn-primary" onclick="callMCPTool()">调用</button>
+                    </div>
+                    <div>
+                        <div id="mcp-call-result" class="result-box" style="height: 100%;">
+                            <p>结果将显示在这里</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Skill测试 -->
+        <section id="skill" class="section">
+            <div class="card">
+                <h2>🎭 可用Skills</h2>
+                <button class="btn btn-success" onclick="listSkills()">刷新列表</button>
+                <div id="skills-list" class="result-box" style="margin-top: 1rem;"></div>
+            </div>
+            
+            <div class="card">
+                <h2>⚡ 执行Skill</h2>
+                <div class="grid grid-2">
+                    <div>
+                        <div class="form-group">
+                            <label>Skill名称</label>
+                            <select id="skill-name">
+                                <option value="weather">weather - 获取天气</option>
+                                <option value="translate">translate - 翻译文本</option>
+                                <option value="code_analysis">code_analysis - 代码分析</option>
+                                <option value="data_visualization">data_visualization - 数据可视化</option>
+                                <option value="file_organizer">file_organizer - 文件整理</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>参数 (JSON格式)</label>
+                            <textarea id="skill-params">{"location": "北京", "days": 3}</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>超时 (秒)</label>
+                            <input type="number" id="skill-timeout" value="60" min="1" max="600">
+                        </div>
+                        <button class="btn btn-primary" onclick="executeSkill()">执行Skill</button>
+                    </div>
+                    <div>
+                        <div id="skill-result" class="result-box" style="height: 100%;">
+                            <p>执行结果将显示在这里</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <script>
+        const API_BASE = '';
+        let ws = null;
+        let eventSource = null;
+        
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStats();
+            initWebSocket();
+        });
+        
+        // 显示区域
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+        
+        // 显示标签页
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+        
+        // ============ API调用辅助函数 ============
+        async function apiCall(endpoint, options = {}) {
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`, {
+                    headers: { 'Content-Type': 'application/json' },
+                    ...options
+                });
+                return await response.json();
+            } catch (error) {
+                return { success: false, error: error.message };
+            }
+        }
+        
+        function showResult(elementId, data) {
+            const el = document.getElementById(elementId);
+            el.style.display = 'block';
+            el.innerHTML = `<pre>${syntaxHighlight(JSON.stringify(data, null, 2))}</pre>`;
+        }
+        
+        function syntaxHighlight(json) {
+            return json.replace(/"(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?/g, match => {
+                let cls = 'json-string';
+                if (/:$/.test(match)) {
+                    cls = 'json-key';
+                    match = match.slice(0, -1) + '</span>:';
+                    return `<span class="${cls}">${match}`;
+                }
+                return `<span class="${cls}">${match}</span>`;
+            })
+            .replace(/\b(true|false)\b/g, '<span class="json-boolean">$1</span>')
+            .replace(/\b(\d+)\b/g, '<span class="json-number">$1</span>');
+        }
+        
+        // ============ 仪表盘 ============
+        async function loadStats() {
+            const health = await apiCall('/api/health');
+            const stats = await apiCall('/api/stats');
+            
+            if (health.status === 'healthy') {
+                document.getElementById('system-stats').innerHTML = `
+                    <p><span class="status-badge status-success">运行正常</span></p>
+                    <p>版本: ${health.version}</p>
+                    <p>时间: ${new Date(health.timestamp).toLocaleString()}</p>
+                `;
+            }
+            
+            if (stats.success) {
+                document.getElementById('file-stats').innerHTML = `
+                    <p>上传文件: ${stats.stats.uploaded_files}</p>
+                    <p>总大小: ${formatBytes(stats.stats.total_size_bytes)}</p>
+                    <p>WebSocket连接: ${stats.stats.websocket_connections}</p>
+                    <p>可用Skills: ${stats.stats.available_skills}</p>
+                `;
+            }
+        }
+        
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // ============ 文件I/O ============
+        async function uploadFile() {
+            const fileInput = document.getElementById('upload-file');
+            if (!fileInput.files.length) {
+                alert('请选择文件');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            
+            const response = await fetch(`${API_BASE}/api/file/upload`, {
+                method: 'POST',
+                body: formData
+            });
+            const result = await response.json();
+            showResult('upload-result', result);
+        }
+        
+        async function listFiles() {
+            const result = await apiCall('/api/file/list');
+            document.getElementById('file-list').innerHTML = 
+                result.success && result.files.length 
+                    ? `<pre>${syntaxHighlight(JSON.stringify(result.files, null, 2))}</pre>`
+                    : '<p>暂无文件</p>';
+        }
+        
+        async function convertFile() {
+            const source = document.getElementById('convert-source').value;
+            const target = document.getElementById('convert-target').value;
+            const content = document.getElementById('convert-content').value;
+            
+            const result = await apiCall('/api/file/convert', {
+                method: 'POST',
+                body: JSON.stringify({
+                    source_format: source,
+                    target_format: target,
+                    content: content
+                })
+            });
+            showResult('convert-result', result);
+        }
+        
+        // ============ 子进程 ============
+        async function executeCommand() {
+            const command = document.getElementById('cmd-input').value;
+            const timeout = parseInt(document.getElementById('cmd-timeout').value);
+            
+            if (!command) {
+                alert('请输入命令');
+                return;
+            }
+            
+            const result = await apiCall('/api/subprocess/execute', {
+                method: 'POST',
+                body: JSON.stringify({ command, timeout, safe_mode: true })
+            });
+            showResult('cmd-result', result);
+        }
+        
+        function fillCommand(cmd) {
+            document.getElementById('cmd-input').value = cmd;
+        }
+        
+        async function showSafeCommands() {
+            const result = await apiCall('/api/subprocess/safe-commands');
+            showResult('cmd-result', result);
+        }
+        
+        // ============ 安全测试 ============
+        async function testSecurity(testType) {
+            let inputText = '';
+            if (testType === 'path_traversal') inputText = document.getElementById('path-input').value;
+            else if (testType === 'command_injection') inputText = document.getElementById('cmdsec-input').value;
+            else if (testType === 'xss') inputText = document.getElementById('xss-input').value;
+            
+            const result = await apiCall('/api/security/test', {
+                method: 'POST',
+                body: JSON.stringify({ input_text: inputText, test_type: testType })
+            });
+            showResult('security-result', result);
+        }
+        
+        async function loadSecurityPatterns() {
+            const result = await apiCall('/api/security/patterns');
+            showResult('patterns-result', result);
+        }
+        
+        // ============ WebSocket ============
+        function initWebSocket() {
+            const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            ws = new WebSocket(`${wsProtocol}//${window.location.host}/ws`);
+            
+            ws.onopen = () => {
+                document.getElementById('ws-status').className = 'ws-connected';
+                document.getElementById('ws-status').textContent = '● WebSocket 已连接';
+            };
+            
+            ws.onclose = () => {
+                document.getElementById('ws-status').className = 'ws-disconnected';
+                document.getElementById('ws-status').textContent = '● WebSocket 断开';
+            };
+            
+            ws.onmessage = (event) => {
+                const msg = JSON.parse(event.data);
+                const container = document.getElementById('ws-messages');
+                const entry = document.createElement('div');
+                entry.style.marginBottom = '0.5rem';
+                entry.style.borderBottom = '1px solid var(--border)';
+                entry.style.paddingBottom = '0.5rem';
+                entry.innerHTML = `<small style="color: var(--text-secondary)">${new Date().toLocaleTimeString()}</small><br>${syntaxHighlight(JSON.stringify(msg, null, 2))}`;
+                container.appendChild(entry);
+                container.scrollTop = container.scrollHeight;
+            };
+        }
+        
+        function sendWsMessage() {
+            const input = document.getElementById('ws-input');
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'message', content: input.value }));
+                input.value = '';
+            }
+        }
+        
+        function sendWsEcho() {
+            const input = document.getElementById('ws-input');
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'echo', content: input.value || 'Hello Echo!' }));
+                input.value = '';
+            }
+        }
+        
+        function sendWsBroadcast() {
+            const input = document.getElementById('ws-input');
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'broadcast', content: input.value || 'Broadcast message' }));
+                input.value = '';
+            }
+        }
+        
+        // ============ SSE ============
+        function startSSE() {
+            if (eventSource) eventSource.close();
+            
+            const container = document.getElementById('sse-messages');
+            container.innerHTML = '<p>开始接收数据...</p>';
+            
+            eventSource = new EventSource(`${API_BASE}/api/sse/stream`);
+            
+            eventSource.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                if (data.done) {
+                    container.innerHTML += '<p><span class="status-badge status-success">完成</span></p>';
+                    eventSource.close();
+                } else {
+                    container.innerHTML += `<p>步骤 ${data.step}: ${data.message}</p>`;
+                }
+                container.scrollTop = container.scrollHeight;
+            };
+        }
+        
+        function stopSSE() {
+            if (eventSource) {
+                eventSource.close();
+                eventSource = null;
+            }
+        }
+        
+        function submitForm() {
+            const name = document.getElementById('form-name').value;
+            const email = document.getElementById('form-email').value;
+            const message = document.getElementById('form-message').value;
+            
+            showResult('form-result', {
+                submitted: true,
+                data: { name, email, message },
+                timestamp: new Date().toISOString()
+            });
+        }
+        
+        // ============ MCP ============
+        async function listMCPResources() {
+            const result = await apiCall('/api/mcp/resources');
+            document.getElementById('mcp-resources').innerHTML = 
+                `<pre>${syntaxHighlight(JSON.stringify(result, null, 2))}</pre>`;
+        }
+        
+        async function listMCPTools() {
+            const result = await apiCall('/api/mcp/tools');
+            document.getElementById('mcp-tools').innerHTML = 
+                `<pre>${syntaxHighlight(JSON.stringify(result, null, 2))}</pre>`;
+        }
+        
+        async function callMCPTool() {
+            const toolName = document.getElementById('mcp-tool-name').value;
+            const paramsText = document.getElementById('mcp-tool-params').value;
+            
+            try {
+                const parameters = JSON.parse(paramsText);
+                const result = await apiCall('/api/mcp/tool/call', {
+                    method: 'POST',
+                    body: JSON.stringify({ tool_name: toolName, parameters })
+                });
+                document.getElementById('mcp-call-result').innerHTML = 
+                    `<pre>${syntaxHighlight(JSON.stringify(result, null, 2))}</pre>`;
+            } catch (e) {
+                alert('参数JSON格式错误: ' + e.message);
+            }
+        }
+        
+        // ============ Skill ============
+        async function listSkills() {
+            const result = await apiCall('/api/skills');
+            document.getElementById('skills-list').innerHTML = 
+                `<pre>${syntaxHighlight(JSON.stringify(result, null, 2))}</pre>`;
+        }
+        
+        async function executeSkill() {
+            const skillName = document.getElementById('skill-name').value;
+            const paramsText = document.getElementById('skill-params').value;
+            const timeout = parseInt(document.getElementById('skill-timeout').value);
+            
+            try {
+                const parameters = JSON.parse(paramsText);
+                const result = await apiCall('/api/skills/execute', {
+                    method: 'POST',
+                    body: JSON.stringify({ skill_name: skillName, parameters, timeout })
+                });
+                document.getElementById('skill-result').innerHTML = 
+                    `<pre>${syntaxHighlight(JSON.stringify(result, null, 2))}</pre>`;
+            } catch (e) {
+                alert('参数JSON格式错误: ' + e.message);
+            }
+        }
+        
+        // 定期刷新统计
+        setInterval(loadStats, 30000);
+    </script>
+</body>
+</html>

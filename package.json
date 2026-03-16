@@ -1,0 +1,16 @@
+{
+  "name": "agent-test-suite",
+  "version": "1.0.0",
+  "description": "Agent Test Suite - Serverless deployment",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod",
+    "build": "echo 'Static build complete'"
+  },
+  "dependencies": {
+    "@vercel/python": "^4.1.0"
+  },
+  "devDependencies": {
+    "vercel": "^33.0.0"
+  }
+}

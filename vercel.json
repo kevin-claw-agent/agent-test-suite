@@ -1,0 +1,77 @@
+{
+  "version": 2,
+  "name": "agent-test-suite",
+  "builds": [
+    {
+      "src": "api/**/*.py",
+      "use": "@vercel/python",
+      "config": {
+        "maxLambdaSize": "50mb"
+      }
+    },
+    {
+      "src": "static-site/package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "dist"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/subprocess",
+      "dest": "/api/subprocess.py",
+      "methods": ["POST"]
+    },
+    {
+      "src": "/api/mcp/(.*)",
+      "dest": "/api/mcp.py?path=$1",
+      "methods": ["GET", "POST"]
+    },
+    {
+      "src": "/api/skills/(.*)",
+      "dest": "/api/skills.py?path=$1",
+      "methods": ["GET", "POST"]
+    },
+    {
+      "src": "/api/security/(.*)",
+      "dest": "/api/security.py?path=$1",
+      "methods": ["POST"]
+    },
+    {
+      "src": "/api/health",
+      "dest": "/api/health.py",
+      "methods": ["GET"]
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/static-site/$1"
+    }
+  ],
+  "env": {
+    "PYTHONPATH": ".",
+    "ALLOWED_COMMANDS": "echo,cat,ls,pwd,date,whoami,uname,python,python3,node,npm,git"
+  },
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Access-Control-Allow-Methods",
+          "value": "GET, POST, OPTIONS"
+        },
+        {
+          "key": "Access-Control-Allow-Headers",
+          "value": "Content-Type"
+        }
+      ]
+    }
+  ]
+}
